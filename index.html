@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Кнопка комплиментов</title>
+<title>Мятная змейка</title>
 
 <!-- Эти строчки превращают сайт в приложение: иконка, название и запуск на весь экран -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Комплименты">
-<meta name="theme-color" content="#ff4d6d">
+<meta name="apple-mobile-web-app-title" content="Змейка">
+<meta name="theme-color" content="#06b58a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700&family=Unbounded:wght@600;800&display=swap&subset=cyrillic">
 <style>
-  /* Макет: всё по центру одним столбцом. Сверху название, в середине карточка с комплиментом, под ней большая кнопка. */
+  /* Макет: один столбец. Сверху счёт и рекорд, выбор сложности, квадратное поле, кнопка и (на телефоне) стрелки. */
   :root {
     --bg: #e6f2ff;
     --card: #ffffff;
@@ -26,12 +26,17 @@
     --accent-fg: #ffffff;
     --sun: #ffd23f;
     --line: #14213d;
+    --board-a: #dff0ff;
+    --board-b: #cfe5fa;
+    --snake: #06b58a;
+    --snake-head: #048a68;
+    --food: #ff4d6d;
+    --veil: rgba(255, 255, 255, 0.78);
     --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
     --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
-    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --bg: #101a33;
       --card: #1b2848;
       --fg: #f2f5ff;
@@ -39,83 +44,125 @@
       --accent: #ff6b86;
       --accent-fg: #1a0b10;
       --line: #f2f5ff;
+      --board-a: #16223f;
+      --board-b: #1b2a4d;
+      --snake: #2ee6b0;
+      --snake-head: #8dffdf;
+      --food: #ff6b86;
+      --veil: rgba(16, 26, 51, 0.8);
       color-scheme: dark;
     }
   }
+  :root[data-theme="dark"] {
+    --bg: #101a33;
+    --card: #1b2848;
+    --fg: #f2f5ff;
+    --muted: #a9b6d6;
+    --accent: #ff6b86;
+    --accent-fg: #1a0b10;
+    --line: #f2f5ff;
+    --board-a: #16223f;
+    --board-b: #1b2a4d;
+    --snake: #2ee6b0;
+    --snake-head: #8dffdf;
+    --food: #ff6b86;
+    --veil: rgba(16, 26, 51, 0.8);
+    color-scheme: dark;
+  }
 
   * { box-sizing: border-box; }
-  html {
-    background: var(--bg);
-    -webkit-text-size-adjust: 100%;
-  }
   body {
-    margin: 0;
-    min-height: 100vh;
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-body);
     font-size: 18px;
     line-height: 1.5;
-    -webkit-tap-highlight-color: transparent;
-    padding-top: calc(40px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    padding-block: 32px;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
   main {
-    max-width: 560px;
+    max-width: 440px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    align-items: stretch;
+    gap: 20px;
   }
   h1 {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(1.6rem, 6vw, 2.4rem);
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
     line-height: 1.15;
     margin: 0;
-    text-wrap: balance;
-  }
-  /* Надпись «для моей солнышки» под названием */
-  h1 .for {
-    display: block;
-    margin-top: 10px;
-    font-size: 0.8em;
-    color: var(--accent);
-  }
-  .lead { margin: 12px 0 0; color: var(--muted); text-wrap: pretty; }
-
-  .card {
-    position: relative;
-    background: var(--card);
-    border: 3px solid var(--line);
-    border-radius: 24px;
-    box-shadow: 8px 8px 0 var(--sun);
-    padding: 32px 24px;
-    min-height: 190px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     text-align: center;
   }
-  .compliment {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(1.2rem, 4.6vw, 1.7rem);
-    line-height: 1.3;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-  }
-  .compliment.pop { animation: pop 0.35s ease-out; }
-  @keyframes pop {
-    0% { transform: scale(0.85) rotate(-2deg); opacity: 0.2; }
-    100% { transform: scale(1) rotate(0); opacity: 1; }
-  }
 
-  .actions { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+  .scores { display: flex; gap: 12px; }
+  .score {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    background: var(--card);
+    border: 3px solid var(--line);
+    border-radius: 16px;
+    padding: 8px 14px;
+  }
+  .lbl { color: var(--muted); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .score b { font-family: var(--font-display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+
+  /* Выбор сложности */
+  .levels { display: flex; gap: 8px; }
+  .level {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--fg);
+    background: var(--card);
+    border: 3px solid var(--line);
+    border-radius: 14px;
+    padding: 8px 6px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .level[aria-checked="true"] { background: var(--sun); color: #14213d; }
+
+  .board {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    aspect-ratio: 1;
+    background: var(--board-a);
+    border: 3px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 8px 8px 0 var(--sun);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px;
+    text-align: center;
+    background: var(--veil);
+    pointer-events: none;
+  }
+  .overlay strong { font-family: var(--font-display); font-size: clamp(1.2rem, 5.5vw, 1.7rem); line-height: 1.2; text-wrap: balance; }
+  .overlay span { color: var(--muted); font-weight: 700; text-wrap: balance; }
+
   button.big {
     font-family: var(--font-display);
     font-weight: 800;
@@ -124,180 +171,526 @@
     background: var(--accent);
     border: 3px solid var(--line);
     border-radius: 18px;
-    padding: 18px 22px;
+    padding: 16px 22px;
     cursor: pointer;
     box-shadow: 0 6px 0 var(--line);
     transition: transform 0.08s ease, box-shadow 0.08s ease;
     touch-action: manipulation;
-    user-select: none;
-    -webkit-user-select: none;
+    width: 100%;
   }
   button.big:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--line); }
   button.big:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--line); }
   button:focus-visible { outline: 4px solid var(--sun); outline-offset: 4px; }
 
-  .counter { margin: 0; text-align: center; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .counter b { color: var(--fg); }
-
-  /* Холст для конфетти: лежит поверх страницы и не мешает нажимать на кнопку */
-  #confetti {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 50;
+  /* Кнопки-стрелки видны только на телефонах и планшетах */
+  .dpad { display: none; }
+  .hint-touch { display: none; }
+  @media (pointer: coarse) {
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 72px);
+      gap: 10px;
+      justify-content: center;
+    }
+    .hint-touch { display: block; }
+    .hint-key { display: none; }
   }
+  .pad {
+    width: 72px;
+    height: 72px;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--fg);
+    background: var(--card);
+    border: 3px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 4px 0 var(--line);
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .pad:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  .hint { margin: 0; text-align: center; color: var(--muted); text-wrap: balance; }
 
   @media (prefers-reduced-motion: reduce) {
-    .compliment.pop { animation: none; }
     button.big { transition: none; }
+  }
+</style>
+<style>
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+    padding-top: calc(32px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
   }
 </style>
 </head>
 <body>
 
 <main>
-  <header>
-    <h1>Кнопка комплиментов <span class="for">для моей солнышки</span></h1>
-    <p class="lead">Нажми на кнопку, и страница скажет тебе что-нибудь хорошее.</p>
-  </header>
+  <h1>Мятная змейка</h1>
 
-  <section class="card" aria-live="polite">
-    <p class="compliment" id="text">Ты умеешь придумывать крутые вещи!</p>
-  </section>
-
-  <div class="actions">
-    <button class="big" id="btn" type="button">Дай комплимент!</button>
-    <p class="counter">Получено комплиментов: <b id="count">0</b></p>
+  <div class="scores">
+    <div class="score"><span class="lbl">Счёт</span><b id="score">0</b></div>
+    <div class="score"><span class="lbl">Рекорд</span><b id="best">0</b></div>
   </div>
+
+  <div class="levels" role="radiogroup" aria-label="Сложность">
+    <button class="level" type="button" role="radio" data-level="easy" aria-checked="false">Лёгкая</button>
+    <button class="level" type="button" role="radio" data-level="medium" aria-checked="true">Средняя</button>
+    <button class="level" type="button" role="radio" data-level="fast" aria-checked="false">Быстрая</button>
+  </div>
+
+  <div class="board" id="board">
+    <canvas id="cv" aria-label="Игровое поле"></canvas>
+    <div class="overlay" id="overlay" aria-live="polite">
+      <strong id="ovTitle">Начнём?</strong>
+      <span id="ovText">Нажми «Старт» или проведи пальцем</span>
+    </div>
+  </div>
+
+  <button class="big" id="primary" type="button">Старт</button>
+
+  <div class="dpad" aria-label="Управление">
+    <span></span>
+    <button class="pad" data-d="0,-1" type="button" aria-label="Вверх">↑</button>
+    <span></span>
+    <button class="pad" data-d="-1,0" type="button" aria-label="Влево">←</button>
+    <button class="pad" data-d="0,1" type="button" aria-label="Вниз">↓</button>
+    <button class="pad" data-d="1,0" type="button" aria-label="Вправо">→</button>
+  </div>
+
+  <p class="hint hint-key">Управление: стрелки или W A S D, пробел ставит на паузу.</p>
+  <p class="hint hint-touch">Води пальцем по полю или жми на стрелки.</p>
+  <p class="hint">Стен нет: змейка выходит с другой стороны. Золотое яблоко даёт 5 очков, но пропадает через 5 секунд.</p>
 </main>
 
-<canvas id="confetti" aria-hidden="true"></canvas>
-
 <script>
-  // 1. Список комплиментов. Хочешь свои? Добавь ещё строчки между кавычками.
-  const compliments = [
-    "Ты умеешь придумывать крутые вещи!",
-    "У тебя отличное чувство юмора!",
-    "Ты быстро учишься, это настоящий талант.",
-    "С тобой никогда не скучно!",
-    "Ты смелее, чем сам думаешь.",
-    "Твои идеи очень необычные, и это здорово.",
-    "Ты хороший друг, и это видно.",
-    "У тебя получится всё, за что возьмёшься!",
-    "Ты умный и любопытный, отличное сочетание.",
-    "Сегодня ты в отличной форме!",
-    "Ты замечаешь то, что другие пропускают.",
-    "Ты умеешь удивлять!",
-    "Твоя улыбка заряжает всех вокруг.",
-    "Ты не боишься пробовать новое, это круто.",
-    "Из тебя выйдет отличный программист!",
-    "Ты упорный: не сдаёшься, пока не получится.",
-    "Ты делаешь мир немного ярче.",
-    "У тебя классное воображение!"
-  ];
+(function () {
+  // 1. Настройки игры
+  const GRID = 20;            // поле 20 на 20 клеток
+  // Три уровня сложности: с какой скорости начинаем, какая самая быстрая и насколько ускоряемся за яблоко
+  // (чем меньше число, тем быстрее змейка: это пауза между шагами в миллисекундах)
+  const LEVELS = {
+    easy:   { start: 190, min: 110, step: 2 },
+    medium: { start: 140, min: 70,  step: 3 },
+    fast:   { start: 100, min: 50,  step: 3 }
+  };
+  const GOLD_TIME = 5000;     // золотое яблоко живёт 5 секунд
+  const GOLD_POINTS = 5;      // и даёт 5 очков
+  const GOLD_EVERY = 3;       // появляется после каждого третьего обычного яблока
 
-  // 2. Находим на странице нужные элементы по их id.
-  const textEl = document.getElementById("text");
-  const btn = document.getElementById("btn");
-  const countEl = document.getElementById("count");
+  // 2. Находим элементы на странице
+  const $ = function (id) { return document.getElementById(id); };
+  const board = $("board");
+  const canvas = $("cv");
+  const ctx = canvas.getContext("2d");
+  const overlay = $("overlay");
+  const ovTitle = $("ovTitle");
+  const ovText = $("ovText");
+  const scoreEl = $("score");
+  const bestEl = $("best");
+  const primaryBtn = $("primary");
+  const levelBtns = document.querySelectorAll(".level");
 
-  let count = 0;     // сколько комплиментов уже показали
-  let lastIndex = 0; // какой был последним, чтобы не повторять подряд
+  // 3. Всё, что меняется в игре
+  let snake, dir, queue, food, gold, apples, score, speed;
+  let state = "ready";   // ready, playing, paused, over, won
+  let lastStep = 0, lastFrame = 0;
+  let size = 0, cell = 20, colors = {};
+  let best = 0;
+  let level = "medium";
+  try {
+    const saved = localStorage.getItem("mint-snake-level");
+    if (LEVELS[saved]) level = saved;
+  } catch (e) {}
 
-  // 3. Что происходит при нажатии на кнопку.
-  btn.addEventListener("click", function () {
-    // выбираем случайный номер от 0 до последнего в списке
-    let i = Math.floor(Math.random() * compliments.length);
-    // если выпал тот же самый, берём следующий
-    if (i === lastIndex) {
-      i = (i + 1) % compliments.length;
+  function L() { return LEVELS[level]; }
+  function bestKey() { return "mint-snake-best-" + level; }
+
+  // Рекорд у каждой сложности свой
+  function loadBest() {
+    best = 0;
+    try { best = parseInt(localStorage.getItem(bestKey()), 10) || 0; } catch (e) {}
+    bestEl.textContent = best;
+  }
+
+  // 4. Начало новой игры: змейка из трёх клеток едет вправо
+  function reset() {
+    snake = [{ x: 9, y: 10 }, { x: 8, y: 10 }, { x: 7, y: 10 }];
+    dir = { x: 1, y: 0 };
+    queue = [];           // очередь поворотов, чтобы быстрые нажатия не терялись
+    score = 0;
+    apples = 0;
+    gold = null;
+    speed = L().start;
+    placeFood();
+    scoreEl.textContent = score;
+  }
+
+  // Список свободных клеток, куда можно положить яблоко
+  function freeCells(skipFood) {
+    const busy = new Set(snake.map(function (s) { return s.y * GRID + s.x; }));
+    if (!skipFood && food) busy.add(food.y * GRID + food.x);
+    if (gold) busy.add(gold.y * GRID + gold.x);
+    const free = [];
+    for (let y = 0; y < GRID; y++) {
+      for (let x = 0; x < GRID; x++) {
+        if (!busy.has(y * GRID + x)) free.push({ x: x, y: y });
+      }
     }
-    lastIndex = i;
+    return free;
+  }
 
-    textEl.textContent = compliments[i];
+  function placeFood() {
+    const free = freeCells(true);
+    food = free.length ? free[Math.floor(Math.random() * free.length)] : null;
+  }
 
-    // перезапускаем анимацию «выскакивания»
-    textEl.classList.remove("pop");
-    void textEl.offsetWidth;
-    textEl.classList.add("pop");
+  function placeGold() {
+    const free = freeCells(false);
+    if (!free.length) return;
+    const c = free[Math.floor(Math.random() * free.length)];
+    gold = { x: c.x, y: c.y, left: GOLD_TIME };
+  }
 
-    count = count + 1;
-    countEl.textContent = count;
+  // 5. Один шаг змейки
+  function step() {
+    if (queue.length) dir = queue.shift();
 
-    // лёгкая вибрация на телефонах, где она работает
-    if (navigator.vibrate) navigator.vibrate(20);
+    // Стен нет: если вышли за край, появляемся с другой стороны
+    const head = {
+      x: (snake[0].x + dir.x + GRID) % GRID,
+      y: (snake[0].y + dir.y + GRID) % GRID
+    };
 
-    launchConfetti(); // запускаем конфетти
+    const eatApple = food && head.x === food.x && head.y === food.y;
+    const eatGold = gold && head.x === gold.x && head.y === gold.y;
+    const grow = eatApple || eatGold;
+
+    // врезались в себя (хвост в этот момент отодвинется, если мы ничего не едим)
+    const body = grow ? snake : snake.slice(0, -1);
+    if (body.some(function (s) { return s.x === head.x && s.y === head.y; })) return gameOver();
+
+    snake.unshift(head);
+    if (grow) {
+      speed = Math.max(L().min, speed - L().step);   // с каждым яблоком чуть быстрее
+      if (eatGold) {
+        score += GOLD_POINTS;
+        gold = null;
+      }
+      if (eatApple) {
+        score++;
+        apples++;
+        placeFood();
+        if (!food) {
+          scoreEl.textContent = score;
+          return win();
+        }
+        if (!gold && apples % GOLD_EVERY === 0) placeGold();
+      }
+      scoreEl.textContent = score;
+    } else {
+      snake.pop();
+    }
+  }
+
+  function saveBest() {
+    if (score > best) {
+      best = score;
+      bestEl.textContent = best;
+      try { localStorage.setItem(bestKey(), String(best)); } catch (e) {}
+      return true;
+    }
+    return false;
+  }
+
+  function gameOver() {
+    state = "over";
+    const record = score > 0 && saveBest();
+    showOverlay("Конец игры", record ? "Новый рекорд: " + score + "!" : "Счёт: " + score);
+    updateButton();
+  }
+
+  function win() {
+    state = "won";
+    saveBest();
+    showOverlay("Победа!", "Всё поле заполнено. Счёт: " + score);
+    updateButton();
+  }
+
+  function showOverlay(title, text) {
+    ovTitle.textContent = title;
+    ovText.textContent = text;
+    overlay.hidden = false;
+  }
+
+  function updateButton() {
+    primaryBtn.textContent =
+      state === "playing" ? "Пауза" :
+      state === "paused" ? "Продолжить" :
+      state === "ready" ? "Старт" : "Ещё раз";
+  }
+
+  function start() {
+    state = "playing";
+    lastStep = performance.now();
+    overlay.hidden = true;
+    updateButton();
+  }
+
+  function pause() {
+    if (state !== "playing") return;
+    state = "paused";
+    showOverlay("Пауза", "Нажми «Продолжить»");
+    updateButton();
+  }
+
+  // Главная кнопка делает то, что сейчас нужно
+  function primary() {
+    if (state === "ready" || state === "paused") start();
+    else if (state === "playing") pause();
+    else { reset(); start(); }
+  }
+
+  // Смена сложности начинает новую игру
+  function markLevel() {
+    levelBtns.forEach(function (b) {
+      b.setAttribute("aria-checked", String(b.getAttribute("data-level") === level));
+    });
+  }
+  function setLevel(l) {
+    level = l;
+    try { localStorage.setItem("mint-snake-level", l); } catch (e) {}
+    markLevel();
+    loadBest();
+    reset();
+    state = "ready";
+    showOverlay("Начнём?", "Нажми «Старт» или проведи пальцем");
+    updateButton();
+  }
+
+  // 6. Поворот змейки. Назад разворачиваться нельзя.
+  function setDir(nx, ny) {
+    if (state === "over" || state === "won") return;
+    const last = queue.length ? queue[queue.length - 1] : dir;
+    if (nx === last.x && ny === last.y) return;
+    if (nx === -last.x && ny === -last.y) return;
+    if (queue.length < 2) queue.push({ x: nx, y: ny });
+    if (state === "ready" || state === "paused") start();
+  }
+
+  // 7. Рисуем
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function circle(cx, cy, r) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  }
+
+  function draw() {
+    if (!size) return;
+    ctx.clearRect(0, 0, size, size);
+
+    // клетчатое поле
+    for (let y = 0; y < GRID; y++) {
+      for (let x = 0; x < GRID; x++) {
+        ctx.fillStyle = ((x + y) & 1) ? colors.b : colors.a;
+        ctx.fillRect(x * cell, y * cell, cell + 0.5, cell + 0.5);
+      }
+    }
+
+    // красное яблоко
+    if (food) {
+      const fx = (food.x + 0.5) * cell, fy = (food.y + 0.5) * cell;
+      ctx.fillStyle = colors.food;
+      circle(fx, fy, cell * 0.36);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      circle(fx - cell * 0.12, fy - cell * 0.12, cell * 0.08);
+      ctx.fill();
+    }
+
+    // золотое яблоко со шкалой времени вокруг
+    if (gold) {
+      const gx = (gold.x + 0.5) * cell, gy = (gold.y + 0.5) * cell;
+      ctx.fillStyle = "#ffd23f";
+      circle(gx, gy, cell * 0.34);
+      ctx.fill();
+      ctx.strokeStyle = "#c98a00";
+      ctx.lineWidth = cell * 0.07;
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      circle(gx - cell * 0.11, gy - cell * 0.11, cell * 0.07);
+      ctx.fill();
+      const share = Math.max(0, gold.left / GOLD_TIME);
+      ctx.strokeStyle = colors.timer;
+      ctx.lineWidth = cell * 0.08;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(gx, gy, cell * 0.44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * share);
+      ctx.stroke();
+    }
+
+    // змейка: рисуем с хвоста, чтобы голова была сверху
+    const pad = cell * 0.08;
+    for (let i = snake.length - 1; i >= 0; i--) {
+      const s = snake[i];
+      ctx.fillStyle = i === 0 ? colors.head : colors.snake;
+      rr(s.x * cell + pad, s.y * cell + pad, cell - pad * 2, cell - pad * 2, cell * 0.28);
+      ctx.fill();
+    }
+
+    // глаза на голове смотрят туда, куда едет змейка
+    const h = snake[0];
+    const cx = (h.x + 0.5) * cell, cy = (h.y + 0.5) * cell;
+    const f = cell * 0.12, sd = cell * 0.2;
+    const eyes = [
+      [cx + dir.x * f - dir.y * sd, cy + dir.y * f + dir.x * sd],
+      [cx + dir.x * f + dir.y * sd, cy + dir.y * f - dir.x * sd]
+    ];
+    for (let i = 0; i < eyes.length; i++) {
+      ctx.fillStyle = "#ffffff";
+      circle(eyes[i][0], eyes[i][1], cell * 0.14);
+      ctx.fill();
+      ctx.fillStyle = "#14213d";
+      circle(eyes[i][0] + dir.x * cell * 0.04, eyes[i][1] + dir.y * cell * 0.04, cell * 0.07);
+      ctx.fill();
+    }
+  }
+
+  // 8. Игровой цикл: браузер зовёт эту функцию перед каждым кадром
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(Math.max(0, ts - lastFrame), 100);   // сколько прошло с прошлого кадра
+    lastFrame = ts;
+    if (state === "playing") {
+      if (gold) {                       // золотое яблоко тает, пока идёт игра
+        gold.left -= dt;
+        if (gold.left <= 0) gold = null;
+      }
+      if (ts - lastStep >= speed) {
+        lastStep = ts;
+        step();
+      }
+    }
+    draw();
+  }
+
+  // 9. Подгоняем размер и цвета под экран и тему
+  function resize() {
+    const w = board.clientWidth;
+    if (!w) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    size = w;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(w * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cell = w / GRID;
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const get = function (n) { return cs.getPropertyValue(n).trim(); };
+    colors = {
+      a: get("--board-a"), b: get("--board-b"),
+      snake: get("--snake"), head: get("--snake-head"), food: get("--food"),
+      timer: get("--fg")
+    };
+  }
+
+  // 10. Управление
+  const KEYS = {
+    ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+    KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0]
+  };
+  document.addEventListener("keydown", function (e) {
+    const m = KEYS[e.code];
+    if (m) {
+      e.preventDefault();
+      setDir(m[0], m[1]);
+      return;
+    }
+    if (e.code === "Space") {
+      const a = document.activeElement;
+      if (a && a.tagName === "BUTTON") return;  // кнопка сама сработает
+      e.preventDefault();
+      primary();
+    }
   });
 
-  // 4. Конфетти. Мы рисуем много маленьких прямоугольников на холсте
-  // и каждый кадр двигаем их вниз, пока они не упадут за экран.
-  const canvas = document.getElementById("confetti");
-  const ctx = canvas.getContext("2d");
-  const colors = ["#ff4d6d", "#ffd23f", "#3a86ff", "#06d6a0", "#8338ec", "#fb5607"];
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let pieces = [];     // все кусочки конфетти, которые сейчас летят
-  let running = false; // идёт ли сейчас анимация
+  // Свайп пальцем по полю (и мышкой тоже)
+  let px = 0, py = 0, pid = null, swiped = false;
+  board.addEventListener("pointerdown", function (e) {
+    px = e.clientX; py = e.clientY; pid = e.pointerId; swiped = false;
+  });
+  board.addEventListener("pointermove", function (e) {
+    if (pid !== e.pointerId) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+    else setDir(0, dy > 0 ? 1 : -1);
+    px = e.clientX; py = e.clientY; swiped = true;
+  });
+  board.addEventListener("pointerup", function (e) {
+    if (pid !== e.pointerId) return;
+    pid = null;
+    if (!swiped && state !== "playing") primary();   // просто нажали на поле
+  });
+  board.addEventListener("pointercancel", function () { pid = null; });
 
-  function resizeCanvas() {
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Кнопки-стрелки
+  document.querySelectorAll(".pad").forEach(function (b) {
+    const d = b.getAttribute("data-d").split(",").map(Number);
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); setDir(d[0], d[1]); });
+    b.addEventListener("click", function (e) { if (e.detail === 0) setDir(d[0], d[1]); });
+  });
+
+  // Кнопки сложности
+  levelBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      setLevel(b.getAttribute("data-level"));
+      b.blur();
+    });
+  });
+
+  primaryBtn.addEventListener("click", function () { primary(); primaryBtn.blur(); });
+
+  // Если вкладку свернули, ставим на паузу
+  document.addEventListener("visibilitychange", function () { if (document.hidden) pause(); });
+
+  // 11. Запуск
+  readColors();
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", readColors);
   }
-  resizeCanvas();
-  window.addEventListener("resize", resizeCanvas);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-  function launchConfetti() {
-    // если у человека в настройках отключена анимация, конфетти не показываем
-    if (calm.matches) return;
-    for (let i = 0; i < 90; i++) {
-      pieces.push({
-        x: Math.random() * window.innerWidth,
-        y: -20 - Math.random() * window.innerHeight * 0.3,
-        vx: (Math.random() - 0.5) * 4,   // скорость вбок
-        vy: 2 + Math.random() * 4,       // скорость вниз
-        size: 6 + Math.random() * 8,
-        rot: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 0.3, // скорость вращения
-        color: colors[Math.floor(Math.random() * colors.length)]
-      });
-    }
-    if (!running) {
-      running = true;
-      requestAnimationFrame(tick);
-    }
-  }
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(board);
+  else window.addEventListener("resize", resize);
+  resize();
 
-  function tick() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    ctx.clearRect(0, 0, w, h);
-    // убираем те кусочки, которые уже упали за экран
-    pieces = pieces.filter(function (p) { return p.y < h + 30; });
-    for (const p of pieces) {
-      p.vy = Math.min(p.vy + 0.05, 7); // притяжение: падают всё быстрее
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.vr;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-      ctx.restore();
-    }
-    if (pieces.length > 0) {
-      requestAnimationFrame(tick);
-    } else {
-      running = false;
-      ctx.clearRect(0, 0, w, h);
-    }
-  }
+  markLevel();
+  loadBest();
+  reset();
+  updateButton();
+  requestAnimationFrame(loop);
+})();
+</script>
 
-  // 5. Служебный помощник (service worker): запоминает файлы сайта,
+<script>
+  // Служебный помощник (service worker): запоминает файлы сайта,
   // чтобы приложение открывалось даже без интернета.
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
